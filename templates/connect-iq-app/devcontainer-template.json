@@ -1,0 +1,38 @@
+{
+    "id": "connect-iq-app",
+    "version": "1.0.0",
+    "name": "Garmin Connect IQ App",
+    "description": "Devcontainer for building Garmin Connect IQ watch apps: JDK + a pinned Connect IQ SDK, shared shell baseline, Claude Code, and a post-create step that generates a developer signing key and downloads per-device compiler files.",
+    "documentationURL": "https://github.com/geoff-coppertop/devcontainer-features/tree/main/templates/connect-iq-app",
+    "publisher": "geoff-coppertop",
+    "keywords": [
+        "garmin",
+        "connect-iq",
+        "monkey-c"
+    ],
+    "platforms": [
+        "Monkey C"
+    ],
+    "options": {
+        "projectName": {
+            "type": "string",
+            "description": "App name; used for the container name and the built .prg filename.",
+            "default": "my-connect-iq-app"
+        },
+        "sdkVersion": {
+            "type": "string",
+            "description": "Garmin Connect IQ SDK version pinned at image build time (see the connect-iq-sdk feature).",
+            "proposals": [
+                "9.2.0",
+                "8.2.3",
+                "7.4.0"
+            ],
+            "default": "9.2.0"
+        },
+        "targetDevice": {
+            "type": "string",
+            "description": "Default device id for build.sh and the VS Code build task (any product id from your manifest.xml).",
+            "default": "venux1"
+        }
+    }
+}

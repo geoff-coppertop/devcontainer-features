@@ -1,0 +1,16 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build (${templateOption:targetDevice})",
+            "type": "shell",
+            "command": "./build.sh",
+            "args": ["${templateOption:targetDevice}"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}
