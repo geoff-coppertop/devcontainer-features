@@ -1,0 +1,16 @@
+// Prebuild recipe for ghcr.io/geoff-coppertop/devcontainer-images/connect-iq.
+// Built by .github/workflows/prebuild.yml; downstream Connect IQ projects
+// reference the pushed image instead of re-running these feature installs.
+{
+    "name": "connect-iq",
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+    "features": {
+        "ghcr.io/geoff-coppertop/devcontainer-features/shell-baseline:1": {},
+        "ghcr.io/geoff-coppertop/devcontainer-features/claude-code:1": {},
+        "ghcr.io/geoff-coppertop/devcontainer-features/connect-iq-sdk:1": {
+            // The image can only pin one SDK version. Projects needing a
+            // different one should compose the features directly instead.
+            "version": "7.4.0"
+        }
+    }
+}

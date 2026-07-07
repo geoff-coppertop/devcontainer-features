@@ -1,0 +1,63 @@
+name: Prebuild images
+
+# Bakes the feature compositions under images/ into prebuilt devcontainer
+# images so downstream projects pull layers instead of re-running each
+# feature's install.sh on every build. Feature metadata (customizations,
+# options) survives in the image's devcontainer.metadata label, so consumers
+# just swap their "features" block for "image".
+on:
+  # Rebuild whenever a feature release lands. workflow_run only fires once
+  # this file exists on the default branch.
+  workflow_run:
+    workflows: ["Release features"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - "images/**"
+      - ".github/workflows/prebuild.yml"
+  # Weekly, to pick up base-image and upstream-feature updates even when
+  # nothing here changed.
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+jobs:
+  prebuild:
+    # For workflow_run, only rebuild after a successful release; the other
+    # trigger events don't carry a workflow_run payload and always run.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [connect-iq, embedded-rust, go]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute date tag
+        id: tag
+        run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push
+        uses: devcontainers/ci@v0.3
+        with:
+          configFile: images/${{ matrix.image }}/devcontainer.json
+          imageName: ghcr.io/${{ github.repository_owner }}/devcontainer-images/${{ matrix.image }}
+          # "latest" is the moving tag consumers track; the date tag lets a
+          # project pin a known-good build after a bad weekly refresh.
+          imageTag: latest,${{ steps.tag.outputs.date }}
+          cacheFrom: ghcr.io/${{ github.repository_owner }}/devcontainer-images/${{ matrix.image }}:latest
+          # The default push filter only matches branch-push events; schedule
+          # and workflow_run runs must push too.
+          push: always

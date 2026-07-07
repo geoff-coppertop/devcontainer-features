@@ -1,0 +1,16 @@
+// Prebuild recipe for ghcr.io/geoff-coppertop/devcontainer-images/embedded-rust.
+// Built by .github/workflows/prebuild.yml; downstream embedded Rust projects
+// reference the pushed image instead of re-running these feature installs.
+{
+    "name": "embedded-rust",
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+    "features": {
+        "ghcr.io/geoff-coppertop/devcontainer-features/shell-baseline:1": {},
+        "ghcr.io/geoff-coppertop/devcontainer-features/claude-code:1": {},
+        "ghcr.io/devcontainers/features/rust:1": {},
+        // githubToken is deliberately not set: feature options are recorded in
+        // the image's devcontainer.metadata label, so a CI token passed here
+        // would be baked into the published image.
+        "ghcr.io/geoff-coppertop/devcontainer-features/embedded-rust-tools:1": {}
+    }
+}
