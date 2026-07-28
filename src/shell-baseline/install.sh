@@ -10,6 +10,7 @@ LAZYGIT_VERSION="${LAZYGITVERSION:-0.62.2}"
 GITUI_VERSION="${GITUIVERSION:-0.28.1}"
 DELTA_VERSION="${DELTAVERSION:-0.19.2}"
 FASTFETCH_VERSION="${FASTFETCHVERSION:-2.65.1}"
+FZF_VERSION="${FZFVERSION:-0.74.1}"
 
 # Resolve "latest" -> concrete tag. curl -f makes API errors (rate limit, etc.)
 # fail loudly instead of silently producing an invalid version string.
@@ -23,6 +24,7 @@ resolve_latest() {
 [ "$GITUI_VERSION"     = "latest" ] && GITUI_VERSION=$(resolve_latest extrawurst/gitui 1)
 [ "$DELTA_VERSION"     = "latest" ] && DELTA_VERSION=$(resolve_latest dandavison/delta 0)
 [ "$FASTFETCH_VERSION" = "latest" ] && FASTFETCH_VERSION=$(resolve_latest fastfetch-cli/fastfetch 0)
+[ "$FZF_VERSION"       = "latest" ] && FZF_VERSION=$(resolve_latest junegunn/fzf 1)
 
 # --- apt baseline ------------------------------------------------------------
 apt-get update
@@ -34,7 +36,6 @@ apt-get install -y --no-install-recommends \
     duf \
     fd-find \
     fish \
-    fzf \
     git \
     gpg \
     jq \
@@ -88,6 +89,14 @@ curl -fsSLo /tmp/fastfetch.deb "https://github.com/fastfetch-cli/fastfetch/relea
 dpkg -i /tmp/fastfetch.deb
 rm /tmp/fastfetch.deb
 
+# --- fzf ---------------------------------------------------------------------
+# Pinned upstream release, not apt: Debian's packaged fzf predates the
+# `--fish` shell-integration flag (added upstream in 0.48.0) that the shared
+# dotfiles config.fish relies on for its key-bindings.
+curl -fsSLo /tmp/fzf.deb "https://github.com/junegunn/fzf/releases/download/v${FZF_VERSION}/fzf_${FZF_VERSION}_amd64.deb"
+dpkg -i /tmp/fzf.deb
+rm /tmp/fzf.deb
+
 # --- shell + dotfiles --------------------------------------------------------
 _CONTAINER_USER="${_REMOTE_USER:-${USERNAME:-vscode}}"
 
@@ -95,7 +104,7 @@ if id "$_CONTAINER_USER" >/dev/null 2>&1; then
     usermod -s /usr/bin/fish "$_CONTAINER_USER"
 fi
 
-DOTFILES_REF="${DOTFILESREF:-2af9c5bd414e59ee581813e43b644481091a01a2}"
+DOTFILES_REF="${DOTFILESREF:-3daa26b71dbceae130afb6eeb981fa2f8e6a96cf}"
 DOTFILES_DIR=$(mktemp -d)
 git clone --quiet https://github.com/geoff-coppertop/dotfiles.git "$DOTFILES_DIR"
 git -C "$DOTFILES_DIR" checkout --quiet "$DOTFILES_REF"
