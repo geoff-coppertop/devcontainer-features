@@ -6,7 +6,7 @@
     "options": {
         "dotfilesRef": {
             "type": "string",
-            "default": "2af9c5bd414e59ee581813e43b644481091a01a2",
+            "default": "3daa26b71dbceae130afb6eeb981fa2f8e6a96cf",
             "description": "Commit SHA or ref of geoff-coppertop/dotfiles to install."
         },
         "lazygitVersion": {
